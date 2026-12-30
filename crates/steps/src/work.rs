@@ -51,6 +51,8 @@ pub enum Ask {
     Session,
     /// Changes the look.
     Look(Look),
+    /// Opens the page with the desktops.
+    Themes,
     /// Opens the window of Memo, or the page that sets it up.
     Memo {
         /// It is set up.
@@ -170,6 +172,7 @@ fn answer(ask: Ask, shelves: &Shelves, buses: &Buses, lang: Lang, tell: &Tell) -
         Ask::Memo { ready: true } => {
             buses.line(Which::Session).and_then(|l| l.call(&SESSION, "OpenAssistant", &())).err().map(trouble)
         }
+        Ask::Themes => started(portal::launch("hale-center", &["look"])),
         Ask::Memo { ready: false } => started(portal::launch("hale-center", &["memo"])),
     }
 }

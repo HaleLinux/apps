@@ -8,7 +8,7 @@ Four small programs for people who do not want to know how a computer works. Rus
 | `hale-send`        | Aktar / Send                 | photos, files and text between phone and computer, by scanning a code   |
 | `hale-space`       | Yer Aç / Free Up Space       | shows what fills the disk and moves what one picks to the trash         |
 | `hale-backup`      | Yedek / Backup               | copies one's files to a USB disk, checks them, brings them back         |
-| `hale-first-steps` | İlk Adımlar / First Steps    | what one used before, what does it here, and three more ways to begin   |
+| `hale-first-steps` | İlk Adımlar / First Steps    | what one used before, what does it here, the desktops, and two more ways |
 
     make build                       build/hale-apps; fetches the crates, Cargo.lock says which
     make check                       formatting, lints, tests, desktop files and units
@@ -64,7 +64,8 @@ system are another thing: they live on the same disk and die with it.
 ## First steps
 
 The table is `crates/steps/data/used.json`, with an honest sentence for each program. Apps are installed by haled
-(`flatpak_install`), the look is changed by `org.halelinux.Session1`. The window opens by itself once; then
+(`flatpak_install`), night and day are changed by `org.halelinux.Session1`; the desktops themselves are tried in Hale Center
+(`hale-center look`). The window opens by itself once; then
 `~/.local/state/hale/first-steps-seen` exists.
 
 ## Icons
@@ -77,7 +78,8 @@ those in `hicolor`, in one bronze that can be seen on dark and on light ground.
 
 They use temporary folders and services that only pretend. `HALE_APPS_MOUNT=1` adds those that need root for file
 systems in image files (a full disk, a second disk, NTFS pulled out while writing). `HALE_APPS_OUT=folder` keeps a
-picture of every page, by day and by night, in both languages and on small screens. The page of Send is tried with
+picture of every page, by day and by night, in both languages, on small screens and on every desktop of Hale
+(`crates/common/tests/looks`: `tan`, `ada` and `pano` are copies of `looks` in `design`). The page of Send is tried with
 `node` when that is installed.
 
 `tests/browser/run.sh` opens the page of Send in Chromium, WebKit and Firefox with playwright and sends a file each way;

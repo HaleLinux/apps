@@ -92,6 +92,8 @@ fn look_phone_and_memo() {
     assert_eq!(fake.last(), Ask::Run("hale-send".into()));
     play.press("looks");
     play.tell(Msg::Told(Told::Session { look: Some(Look::Auto), memo: false }));
+    play.press("themes");
+    assert_eq!(fake.last(), Ask::Themes);
     play.press("night");
     assert_eq!(fake.last(), Ask::Look(Look::Night));
     play.tell(Msg::Back);
@@ -224,7 +226,13 @@ fn everything_on_every_page_can_be_pressed() {
     ];
     let krita = Msg::Told(Told::Installed(vec!["org.kde.krita".into()]));
     page("photoshop", &[used("photoshop"), krita], &shop);
-    let looks = [("back", "Back"), ("auto", "Look(Auto)"), ("day", "Look(Day)"), ("night", "Look(Night)")];
+    let looks = [
+        ("back", "Back"),
+        ("themes", "Themes"),
+        ("auto", "Look(Auto)"),
+        ("day", "Look(Day)"),
+        ("night", "Look(Night)"),
+    ];
     page("looks", &[Msg::Go(Page::Looks)], &looks);
     page("memo", &[Msg::Go(Page::Memo)], &[("back", "Back"), ("open memo", "Memo")]);
 }

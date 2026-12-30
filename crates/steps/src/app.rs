@@ -61,6 +61,8 @@ pub enum Msg {
     Browse(String),
     /// Changes the look.
     Look(Look),
+    /// Opens the page of Hale Center with the desktops.
+    Themes,
     /// Opens Memo.
     Memo,
     /// Closes the window.
@@ -186,6 +188,7 @@ impl App for Steps {
                 (self.look, self.trouble) = (Some(look), None);
                 self.backend.ask(Ask::Look(look));
             }
+            Msg::Themes => self.backend.ask(Ask::Themes),
             Msg::Memo => self.backend.ask(Ask::Memo { ready: self.memo }),
             Msg::Close => cx.quit(0),
         }

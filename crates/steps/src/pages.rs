@@ -5,8 +5,8 @@ use crate::{
     table::{Kind, Used},
     work::Look,
 };
-use hale_apps_common::frame::{self, button, group, main_button, rows, sheet, small, way};
-use hale_ui::{Icon, Words, prelude::*};
+use hale_apps_common::frame::{self, button, group, main_button, rows, sheet, signed, small, way};
+use hale_ui::{Hue, Icon, Style, Words, prelude::*};
 
 /// Draws the open page.
 pub fn draw(app: &Steps, env: &Env) -> Node<Msg> {
@@ -36,11 +36,13 @@ fn trouble(app: &Steps) -> Option<Node<Msg>> {
 }
 
 fn home(app: &Steps, env: &Env) -> Node<Msg> {
-    let go =
-        |id: &str, title: Words, detail: Words, msg: Msg| way(id, None, title, detail, Words::default(), Some(msg));
+    let go = |id: &str, sign: (Icon, Hue), title: Words, detail: Words, msg: Msg| {
+        signed(id, sign, title, detail, Words::default(), Some(msg))
+    };
     let ways = rows([
         go(
             "programs",
+            (Icon::Shop, Hue::Blue),
             t("Eskiden ne kullanıyordun?", "What did you use before?"),
             t(
                 "Word, Photoshop, WhatsApp, Steam: burada karşılığını bul ve kur.",
@@ -50,6 +52,7 @@ fn home(app: &Steps, env: &Env) -> Node<Msg> {
         ),
         go(
             "phone",
+            (Icon::Photo, Hue::Orange),
             t("Telefonunu bağla", "Connect your phone"),
             t(
                 "Fotoğraflarını kablosuz al. Telefona uygulama gerekmez.",
@@ -59,12 +62,17 @@ fn home(app: &Steps, env: &Env) -> Node<Msg> {
         ),
         go(
             "looks",
-            t("Görünümü seç", "Choose a look"),
-            t("Aydınlık, karanlık ya da güne göre.", "Bright, dark, or by the time of day."),
+            (Icon::Palette, Hue::Pink),
+            t("Masaüstünü seç", "Choose your desktop"),
+            t(
+                "Tan, Ada, Pano ya da Ufuk; aydınlık, karanlık ya da güne göre.",
+                "Tan, Ada, Pano or Horizon; bright, dark, or by the time of day.",
+            ),
             Msg::Go(Page::Looks),
         ),
         go(
             "memo",
+            (Icon::Hale, Hue::Hale),
             t("Memo ile konuş", "Talk to Memo"),
             t("Ne istediğini söylemen yeter.", "You can just say what you want."),
             Msg::Go(Page::Memo),
@@ -229,14 +237,42 @@ fn looks(app: &Steps, env: &Env) -> Node<Msg> {
         one("day", Look::Day, t("Hep aydınlık", "Always bright"), Words::default()),
         one("night", Look::Night, t("Hep karanlık", "Always dark"), Words::default()),
     ]);
+    // What it says about the present one has to be true where the person looks.
+    let now = match env.style {
+        Style::Line => t("Şu an Ufuk masaüstündesin.", "You are on the desktop Horizon now."),
+        Style::Tan => t(
+            "Şu an Tan masaüstündesin: uygulamaların solda, günün gökyüzündeki halkada.",
+            "You are on the desktop Tan now: your apps are on the left, your day is the ring in the sky.",
+        ),
+        Style::Ada => t(
+            "Şu an Ada masaüstündesin: çubuk üstte, uygulamaların altta.",
+            "You are on the desktop Ada now: the bar is at the top, your apps are at the bottom.",
+        ),
+        Style::Pano => t(
+            "Şu an Pano masaüstündesin: görev çubuğu ve Başlat altta.",
+            "You are on the desktop Pano now: the taskbar and Start are at the bottom.",
+        ),
+    };
+    let themes = rows([signed(
+        "themes",
+        (Icon::Palette, Hue::Pink),
+        t("Temalar", "Themes"),
+        t(
+            "Dört masaüstünü Hale Merkezi’nde dene. Beğenmezsen tek tuşla geri dönersin.",
+            "Try the four desktops in Hale Center. One button brings back what you had.",
+        ),
+        Words::default(),
+        Some(Msg::Themes),
+    )]);
+    let mood = column([group(t("Aydınlık mı, karanlık mı?", "Bright or dark?")), all]).gap(10.0).width(FILL);
     let more = small(t(
-        "Renkleri, duvar kâğıdını ve fazlasını Memo’ya anlatabilirsin: “panel daha koyu olsun”.",
-        "Colours, wallpaper and more: just tell Memo, for example “make the panel darker”.",
+        "Renkleri, duvar kâğıdını ve fazlasını Memo’ya anlatabilirsin: “renkler daha sıcak olsun”.",
+        "Colours, wallpaper and more: just tell Memo, for example “make the colours warmer”.",
     ));
     sheet("looks", t("Nasıl görünsün?", "How should it look?"))
-        .lead(t("Seçtiğin hemen uygulanır.", "What you choose is applied at once."))
+        .lead(now)
         .back(t("İlk Adımlar", "First Steps"), Msg::Back)
-        .parts(trouble(app).into_iter().chain([all, more]))
+        .parts(trouble(app).into_iter().chain([themes, mood, more]))
         .draw(env)
 }
 
