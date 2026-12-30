@@ -15,7 +15,7 @@ hale-backup = { path = "crates/backup" }
 hale-first-steps = { path = "crates/steps" }
 hale-send = { path = "crates/send" }
 hale-space = { path = "crates/space" }
-hale-ui = { git = "https://github.com/HaleLinux/ui", branch = "themes", default-features = false, features = ["wayland"] }
+hale-ui = { git = "https://github.com/HaleLinux/ui", default-features = false, features = ["wayland"] }
 blake3 = { version = "1", default-features = false, features = ["pure", "std"] }
 chacha20 = { version = "0.9", default-features = false }
 chacha20poly1305 = { version = "0.10", default-features = false, features = ["alloc"] }
