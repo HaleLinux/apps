@@ -1,7 +1,7 @@
 # Hale apps
 
 Four small programs for people who do not want to know how a computer works. Rust, on
-[`hale-ui`](https://github.com/Hale-Linux/ui). Nothing of them runs while its window is closed.
+[`hale-ui`](https://github.com/HaleLinux/ui). Nothing of them runs while its window is closed.
 
 | Program            | Name (tr / en)               | What it does                                                            |
 | ------------------ | ---------------------------- | ----------------------------------------------------------------------- |

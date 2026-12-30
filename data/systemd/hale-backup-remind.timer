@@ -1,6 +1,6 @@
 [Unit]
 Description=Looks once a day how old the last backup is
-Documentation=https://github.com/Hale-Linux/apps
+Documentation=https://github.com/HaleLinux/apps
 
 [Timer]
 OnCalendar=*-*-* 18:00

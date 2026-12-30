@@ -1,6 +1,6 @@
 [Unit]
 Description=First steps, once after the first login
-Documentation=https://github.com/Hale-Linux/apps
+Documentation=https://github.com/HaleLinux/apps
 # Not in the system on the installation stick, and never twice: the program makes this file.
 ConditionKernelCommandLine=!rd.live.image
 ConditionPathExists=!%S/hale/first-steps-seen

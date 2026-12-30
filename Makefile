@@ -1,4 +1,4 @@
-# Contract: section 2 of CONTRACTS.md in Hale-Linux/core.
+# Contract: section 2 of CONTRACTS.md in HaleLinux/core.
 PREFIX ?= /usr
 DESTDIR ?=
 CARGO ?= cargo
