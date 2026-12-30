@@ -30,6 +30,13 @@ pub const DESIGNS: [(&str, Mood, &str); 3] = [
     ("record", Mood::Night, include_str!("../tests/looks/record.json")),
 ];
 
+/// The desktops of Hale beside its first one, as `hale-design` writes them.
+pub const DESKTOPS: [(&str, &str); 3] = [
+    ("tan", include_str!("../tests/looks/tan.json")),
+    ("ada", include_str!("../tests/looks/ada.json")),
+    ("pano", include_str!("../tests/looks/pano.json")),
+];
+
 /// One of the ways every page is looked at in.
 pub struct Way {
     /// What its pictures are called.
@@ -89,6 +96,23 @@ pub fn every_way() -> Vec<Way> {
         let grown = design.replace("\"scale\": 1,", "\"scale\": 2,");
         assert_ne!(grown, design);
         all.push(way(format!("en-{name}-grown"), Lang::En, grown));
+    }
+    for (name, design) in DESKTOPS {
+        let grown = design.replace("\"scale\": 1,", "\"scale\": 1.5,");
+        assert_ne!(grown, design);
+        for (way, size, lang, mood, design) in [
+            ("tr-night", (940, 700), Lang::Tr, Mood::Night, design),
+            ("tr-day", (940, 700), Lang::Tr, Mood::Day, design),
+            ("en-night", (940, 700), Lang::En, Mood::Night, design),
+            ("en-day", (940, 700), Lang::En, Mood::Day, design),
+            ("tr-small", SMALLEST, Lang::Tr, Mood::Day, design),
+            ("en-small", SMALLEST, Lang::En, Mood::Night, design),
+            ("tr-large", (1920, 1040), Lang::Tr, Mood::Night, design),
+            ("tr-grown", (1200, 740), Lang::Tr, Mood::Day, grown.as_str()),
+        ] {
+            let (name, design) = (format!("{name}-{way}"), design.into());
+            all.push(Way { name, size, scale: 1.0, lang, mood, design, mono: false });
+        }
     }
     for (name, lang, size) in [
         ("tr-mono", Lang::Tr, (940, 700)),

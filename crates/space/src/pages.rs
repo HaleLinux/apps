@@ -1,5 +1,8 @@
 //! What the window looks like.
 
+mod ways;
+
+use self::ways::ways;
 use crate::{
     app::{Doing, Msg, News, Page, Space},
     parts,
@@ -8,10 +11,10 @@ use crate::{
 };
 use hale_apps_common::{
     count,
-    frame::{self, button, group, main_button, reaching, rows, sheet, way},
+    frame::{self, button, group, main_button, reaching, rows, sheet, signed},
     number, shown, time,
 };
-use hale_ui::{Item, Words, item, lang::bytes, lang::percent, prelude::*};
+use hale_ui::{Hue, Item, Words, item, lang::bytes, lang::percent, prelude::*};
 use std::path::Path;
 
 /// How long the button has to be held to empty the trash, in milliseconds.
@@ -102,9 +105,9 @@ fn home(app: &Space, r: &Report, env: &Env) -> Node<Msg> {
             "Nothing among your files seems to take up space for no reason.",
         )));
     }
-    let apps = way(
+    let apps = signed(
         "apps",
-        None,
+        (Icon::Shop, Hue::Blue),
         t("Uygulamalar", "Apps"),
         t("Kullanmadıklarını kaldırırsan yer açılır", "Removing the ones you do not use frees space"),
         Words::default(),
@@ -131,58 +134,6 @@ fn home(app: &Space, r: &Report, env: &Env) -> Node<Msg> {
         .state(state, word, detail)
         .right(button(t("Yeniden bak", "Look again"), Msg::Look).id("look").enabled(app.doing.is_none()))
         .draw(env)
-}
-
-/// The groups that have something in them.
-fn ways(r: &Report) -> Vec<Node<Msg>> {
-    let sum = |all: &[Thing]| bytes(all.iter().map(|t| t.room).sum());
-    let mut all = Vec::new();
-    let mut add = |id, n: usize, title, detail, size: Words, page| {
-        if n > 0 {
-            all.push(way(id, None, title, detail, size, Some(Msg::Go(page))));
-        }
-    };
-    let files = |n| count(n, "dosya", "file", "files");
-    add(
-        "films",
-        r.films.len(),
-        t("Filmler ve videolar", "Films and videos"),
-        files(r.films.len()),
-        sum(&r.films),
-        Page::Films,
-    );
-    add(
-        "large",
-        r.large.len(),
-        t("Diğer büyük dosyalar", "Other large files"),
-        files(r.large.len()),
-        sum(&r.large),
-        Page::Large,
-    );
-    let quiet = t("Üç aydan uzun süredir dokunulmamış", "Not touched for more than three months");
-    add("still", r.still.len(), t("Eski indirilenler", "Old downloads"), quiet, sum(&r.still), Page::Still);
-    let copies: u64 = r.copies.iter().map(crate::copies::Copies::room).sum();
-    let once = t("Her birinden bir tane kalır", "One of each stays");
-    add(
-        "copies",
-        r.copies.len(),
-        t("Aynı dosyanın kopyaları", "Copies of the same file"),
-        once,
-        bytes(copies),
-        Page::Copies,
-    );
-    let left = count(r.left.len(), "uygulama", "app", "apps");
-    add(
-        "left",
-        r.left.len(),
-        t("Kaldırılan uygulamalardan kalanlar", "Left over from removed apps"),
-        left,
-        sum(&r.left),
-        Page::Left,
-    );
-    let thrown = count(r.thrown, "öğe", "item", "items");
-    add("trash", r.thrown, t("Çöp kutusu", "Trash"), thrown, bytes(r.sizes.trash), Page::Trash);
-    all
 }
 
 /// The disk as a line, with names and sizes under it.
@@ -399,9 +350,9 @@ fn trash(app: &Space, r: &Report, env: &Env) -> Node<Msg> {
         t("Boşaltınca içindekiler geri gelmez.", "Once it is emptied, nothing in it comes back.")
     };
     if !empty {
-        let look = way(
+        let look = signed(
             "show trash",
-            None,
+            (Icon::Trash, Hue::Teal),
             t("İçine bak", "Look inside"),
             t("Gereken bir şeyi oradan geri alabilirsin", "You can take back what you still need"),
             count(r.thrown, "öğe", "item", "items"),

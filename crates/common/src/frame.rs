@@ -1,8 +1,12 @@
 //! What every page has: a sentence, what there is to know about it, the content, and the foot with
 //! the buttons. Words, lines and buttons of a page begin and end at the same two edges; only the ground of a
-//! row reaches beyond them.
+//! row reaches beyond them. On the desktops tan, ada and pano rows lie together on a card instead, and the foot has
+//! a ground of its own.
 
-use hale_ui::{Action, Color, Face, Id, Link, REACH, ROUNDED, Words, prelude::*, pressable};
+use hale_ui::{
+    Action, Color, Corner, Face, Hue, Id, Link, Look, REACH, ROUNDED, Words, prelude::*, pressable, sign,
+    tokens::LINE_HAIRLINE,
+};
 
 /// Text never gets wider than this: longer lines are hard to read.
 pub const READABLE: f32 = 640.0;
@@ -117,10 +121,18 @@ impl<M: Clone + 'static> Sheet<M> {
             }
         };
         let mut parts = vec![upper];
+        let ground = env.style.has_surfaces();
         if let Some(foot) = foot(self.state, self.word, self.detail, self.right) {
-            parts.push(foot.width(FILL).pad_each(side, gap, side, under));
+            let foot = foot.width(FILL);
+            parts.push(if ground {
+                let high = if env.height < 400.0 { 8.0 } else { 14.0 };
+                let foot = foot.pad_each(side, high, side, high);
+                foot.back(Ink::Base).edge(Ink::Hairline, [0.0, LINE_HAIRLINE, 0.0, 0.0])
+            } else {
+                foot.pad_each(side, gap, side, under)
+            });
         }
-        column(parts).fill().back(Ink::Panel)
+        column(parts).fill().back(if ground { Ink::Sheet } else { Ink::Panel })
     }
 }
 
@@ -161,12 +173,32 @@ pub fn main_button<M: Clone + 'static>(words: impl Into<Words>, msg: M) -> Actio
 
 /// A message. Its bar stands outside, so that its words begin where all the others do.
 pub fn news<M: Clone + 'static>(tone: Tone, title: impl Into<Words>, detail: impl Into<Words>) -> Node<M> {
-    stack([note(tone, title, detail)]).width(FILL).pad_each(-18.0, 0.0, 0.0, 0.0).max_width(READABLE)
+    let note = note(tone, title, detail);
+    hale_ui::part(move |look| {
+        if look.env.style.has_surfaces() {
+            return note.width(FILL);
+        }
+        stack([note]).width(FILL).pad_each(-18.0, 0.0, 0.0, 0.0).max_width(READABLE)
+    })
+    .width(FILL)
 }
 
-/// Lets the grounds of rows reach out to both sides of the words above and below them.
+/// Lets the grounds of rows reach out to both sides of the words above and below them. Where the style has cards the
+/// rows lie on one.
 pub fn reaching<M: Clone + 'static>(node: impl Into<Node<M>>) -> Node<M> {
-    stack([node.into().width(FILL)]).width(FILL).pad_each(-REACH, 0.0, -REACH, 0.0)
+    let node = node.into().width(FILL);
+    hale_ui::part(move |look| {
+        let env = look.env;
+        if env.style.has_surfaces() {
+            return stack([node]).fill().pad(5.0).back(env.faint()).radius(env.corner(Corner::Card));
+        }
+        out(node).height(FILL)
+    })
+    .width(FILL)
+}
+
+fn out<M: Clone + 'static>(node: Node<M>) -> Node<M> {
+    stack([node.width(FILL)]).width(FILL).pad_each(-REACH, 0.0, -REACH, 0.0)
 }
 
 /// The one sentence a page begins with.
@@ -181,7 +213,13 @@ pub fn lead<M: Clone + 'static>(words: impl Into<Words>) -> Node<M> {
 
 /// A small quiet title above a group.
 pub fn group<M: Clone + 'static>(words: impl Into<Words>) -> Node<M> {
-    text(words).size(14.0).medium().ink(Ink::Text2).node()
+    let words = words.into();
+    hale_ui::part(move |look| {
+        if look.env.style.has_surfaces() {
+            return text(words).size(18.0).strong().node();
+        }
+        text(words).size(14.0).medium().ink(Ink::Text2).node()
+    })
 }
 
 /// Small print.
@@ -199,23 +237,55 @@ pub fn way<M: Clone + 'static>(
     right: impl Into<Words>,
     on: Option<M>,
 ) -> Node<M> {
-    let (title, detail, right) = (title.into(), detail.into(), right.into());
+    let sign = move |look: &Look<'_>| {
+        let _ = look;
+        icon.map(|i| hale_ui::icon(i, 24.0, 1.5, Ink::Text2))
+    };
+    leads(id, sign, title.into(), detail.into(), right.into(), on)
+}
+
+/// The same with a sign in colour, where the style of the desktop has such signs.
+pub fn signed<M: Clone + 'static>(
+    id: &str,
+    (icon, hue): (Icon, Hue),
+    title: impl Into<Words>,
+    detail: impl Into<Words>,
+    right: impl Into<Words>,
+    on: Option<M>,
+) -> Node<M> {
+    let sign = move |look: &Look<'_>| look.env.style.has_surfaces().then(|| sign(icon, hue));
+    leads(id, sign, title.into(), detail.into(), right.into(), on)
+}
+
+fn leads<M: Clone + 'static>(
+    id: &str,
+    sign: impl Fn(&Look<'_>) -> Option<Node<M>> + 'static,
+    title: Words,
+    detail: Words,
+    right: Words,
+    on: Option<M>,
+) -> Node<M> {
     let leads = on.is_some();
     pressable(id, on, move |look| {
         let mut words = vec![text(title).medium().lines(1).node()];
         if !detail.is_empty() {
             words.push(text(detail).size(14.0).lines(2).ink(Ink::Text2).node());
         }
-        let mut all = Vec::new();
-        if let Some(i) = icon {
-            all.push(hale_ui::icon(i, 24.0, 1.5, Ink::Text2));
-        }
+        let mut all: Vec<Node<M>> = sign(look).into_iter().collect();
         all.push(column(words).gap(2.0).width(FILL));
         if !right.is_empty() {
             all.push(text(right).size(15.0).figures().lines(1).ink(Ink::Text2).node());
         }
         if leads {
             all.push(hale_ui::icon(Icon::Right, 18.0, 1.5, if look.hovered { Ink::Text } else { Ink::Text3 }));
+        }
+        let env = look.env;
+        if env.style.has_surfaces() {
+            let clear = Ink::Raw(Color::CLEAR);
+            let back = if look.hovered && leads { env.faint() } else { clear };
+            let edge = if look.focused { Ink::Accent } else { clear };
+            let line = row(all).gap(14.0).items(Align::Center).width(FILL).pad_xy(REACH, 11.0);
+            return line.back(back).edge(edge, [2.0; 4]).radius(env.corner(Corner::Row));
         }
         let back = match (look.focused, look.hovered) {
             (true, _) => Ink::Selection,
@@ -229,12 +299,19 @@ pub fn way<M: Clone + 'static>(
 
 /// Rows one below the other, with a line between two of them.
 pub fn rows<M: Clone + 'static>(all: impl IntoIterator<Item = Node<M>>) -> Node<M> {
-    let mut lines = Vec::new();
-    for one in all {
-        if !lines.is_empty() {
-            lines.push(rule());
+    let all: Vec<Node<M>> = all.into_iter().collect();
+    hale_ui::part(move |look| {
+        if look.env.style.has_surfaces() && !all.is_empty() {
+            return hale_ui::group(all);
         }
-        lines.push(reaching(one));
-    }
-    column(lines).width(FILL)
+        let mut lines = Vec::new();
+        for one in all {
+            if !lines.is_empty() {
+                lines.push(rule());
+            }
+            lines.push(out(one));
+        }
+        column(lines).width(FILL)
+    })
+    .width(FILL)
 }

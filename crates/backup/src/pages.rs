@@ -7,10 +7,10 @@ use crate::{
 };
 use hale_apps_common::{
     count,
-    frame::{self, button, main_button, reaching, rows, sheet, way},
+    frame::{self, button, main_button, reaching, rows, sheet, signed},
     shown, time,
 };
-use hale_ui::{Words, item, lang::bytes, prelude::*};
+use hale_ui::{Hue, Words, item, lang::bytes, prelude::*};
 use std::path::Path;
 
 /// How long the button that erases a disk has to be held, in milliseconds.
@@ -104,9 +104,9 @@ fn home(app: &Backup, env: &Env) -> Node<Msg> {
         }
         let mut ways = Vec::new();
         if disk.is_some_and(|d| d.cover != Cover::Blank) {
-            ways.push(way(
+            ways.push(signed(
                 "look",
-                None,
+                (Icon::Folder, Hue::Yellow),
                 t("Yedeğin içine bak", "Look into the backup"),
                 t("Tek bir dosyayı ya da her şeyi geri getir", "Bring back a single file or everything"),
                 Words::default(),
@@ -118,9 +118,9 @@ fn home(app: &Backup, env: &Env) -> Node<Msg> {
         } else {
             t("Gizli olmayan bütün dosyalar", "All files that are not hidden")
         };
-        ways.push(way(
+        ways.push(signed(
             "settings",
-            None,
+            (Icon::Settings, Hue::Grey),
             t("Seçenekler", "Options"),
             taken,
             Words::default(),
@@ -266,9 +266,9 @@ fn settings(app: &Backup, env: &Env) -> Node<Msg> {
     let mut ways = Vec::new();
     if let Some(d) = app.disk() {
         if app.is_known(d) && d.cover != Cover::Locked {
-            ways.push(way(
+            ways.push(signed(
                 "check",
-                None,
+                (Icon::Shield, Hue::Green),
                 t("Yedeği denetle", "Check the backup"),
                 t("Diskteki her dosya baştan sona okunur", "Every file on the disk is read from start to end"),
                 Words::default(),
@@ -276,9 +276,9 @@ fn settings(app: &Backup, env: &Env) -> Node<Msg> {
             ));
         }
         if d.cover != Cover::Unlocked && !d.sealed {
-            ways.push(way(
+            ways.push(signed(
                 "protect",
-                None,
+                (Icon::Lock, Hue::Blue),
                 t("Diski parolayla koru", "Protect the disk with a password"),
                 t("Diski siler ve baştan hazırlar", "Erases the disk and sets it up anew"),
                 Words::default(),
